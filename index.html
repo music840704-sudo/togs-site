@@ -637,6 +637,19 @@ footer{
 @media(max-width:520px){.hero-panel-actions{grid-template-columns:1fr}.hero-chart{padding:16px}.hero-chart-plot{height:155px}.hero-chart-legend{font-size:10px;gap:5px}.hero-chart-legend span{gap:4px}}
 
 </style>
+
+<style>
+/* Mobile header: let the menu row sit inside the header instead of overlapping content */
+@media(max-width:860px){
+ header .nav{height:auto!important;flex-wrap:wrap;row-gap:4px;padding-top:8px;padding-bottom:10px}
+ header .nav nav{display:flex;order:3;width:100%;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:14px;row-gap:6px;font-size:12px}
+ header .logo.brand-lockup{height:72px!important}
+ header .logo.brand-lockup img{height:62px!important;width:62px!important;min-width:62px}
+ header .mega-menu{position:fixed;left:3vw!important;right:3vw!important;top:150px!important;width:auto!important;transform:none!important;max-height:65vh;overflow:auto}
+}
+footer details.footer-legal{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+footer .footer-legal>summary{color:#fff!important}
+</style>
 </head>
 <body>
 <header>
@@ -1122,10 +1135,22 @@ document.querySelectorAll('.mega-menu a').forEach(function(link){
    'Үйлчилгээний төрөл: '+(data.get('service')||'Сонгоогүй'),
    'Мессеж: '+data.get('message')
   ].join('\n');
-  const mailto='mailto:dushigtulga@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   const feedback=document.getElementById('contactFormFeedback');
-  feedback.textContent='Таны имэйл програм нээгдэнэ. Хүсэлтээ илгээж баталгаажуулна уу.';
-  window.location.href=mailto;
+  const button=form.querySelector('button[type="submit"]');
+  const en=document.documentElement.lang==='en';
+  button.disabled=true;
+  feedback.textContent=en?'Sending...':'Илгээж байна...';
+  fetch('https://api.web3forms.com/submit',{
+   method:'POST',
+   headers:{'Content-Type':'application/json',Accept:'application/json'},
+   body:JSON.stringify({access_key:'3374a985-c63d-4591-8fad-3f145cbdf59b',subject:subject,message:body})
+  }).then(r=>r.json()).then(r=>{
+   if(!r.success) throw new Error();
+   form.reset();
+   feedback.textContent=en?'Your request has been sent.':'Таны хүсэлт амжилттай илгээгдлээ.';
+  }).catch(()=>{
+   feedback.textContent=en?'Could not send. Please call +976 9494 2435.':'Илгээж чадсангүй. +976 9494 2435 дугаарт залгана уу.';
+  }).finally(()=>{button.disabled=false;});
  });
 })();
 </script>
